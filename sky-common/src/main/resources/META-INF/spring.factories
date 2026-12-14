@@ -1,0 +1,7 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.sky.config.MvcConfig,\
+  com.sky.config.JsonConfig,\
+  com.sky.config.RedisConfiguration,\
+  com.sky.handler.GlobalExceptionHandler,\
+  com.sky.aspect.AutoFillAspect,\
+  com.sky.properties.JwtProperties

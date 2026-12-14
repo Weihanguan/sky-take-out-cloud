@@ -1,11 +1,13 @@
 package com.sky.handler;
 
+import com.sky.constant.MessageConstant;
 import com.sky.exception.BaseException;
 import com.sky.result.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import com.sky.constant.MessageConstant;
+import org.springframework.web.servlet.DispatcherServlet;
 
 import java.sql.SQLIntegrityConstraintViolationException;
 
@@ -14,6 +16,7 @@ import java.sql.SQLIntegrityConstraintViolationException;
  */
 @RestControllerAdvice
 @Slf4j
+@ConditionalOnClass(DispatcherServlet.class)
 public class GlobalExceptionHandler {
 
     /**
