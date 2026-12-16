@@ -1,0 +1,9 @@
+spring:
+  cloud:
+    nacos:
+      server-addr: 192.168.228.130:8848
+      discovery:
+        namespace: sky
+      config:
+        namespace: sky
+        file-extension: yaml
