@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        # 【保留 1 条完整示例，注意 YAML 缩进：每条路由以 "- id:" 开头，predicates 下以 "- Path=" 开头】
+        - id: sky-file
+          uri: lb://sky-file-service
+          predicates:
+            - Path=/admin/common/**
+
+        # TODO 1：仿照上面格式，自己写出“用户服务”路由
+        # 服务名：sky-user-service（注意负载均衡前缀 lb://）
+        # 路径（多个用英文逗号隔开）：/admin/employee/**,/user/user/**,/user/addressBook/**,/admin/shop/**,/user/shop/**
+        - id: sky-user
+          uri: lb://sky-user-service
+          predicates:
+            - Path=/admin/employee/**,/user/user/**,/user/addressBook/**,/admin/shop/**,/user/shop/**
+
+        # TODO 2：自己写出“产品服务”路由
+        # 服务名：sky-product-service
+        # 路径：/admin/category/**,/user/category/**,/admin/dish/**,/user/dish/**,/admin/setmeal/**,/user/setmeal/**
+
+
+        # TODO 3：自己写出“支付服务”路由（sky-pay-service，路径：/notify/**）
+
+
+        # TODO 4：自己写出“交易服务”路由（sky-trade-service，路径：/user/shoppingCart/**,/user/order/**,/admin/order/**）
+
+
+        # TODO 5：自己写出“WebSocket”路由
+        # 提示：转发给 sky-trade-service，但 uri 前缀要写成 lb:ws:// ，路径：/ws/**
+
+
+        # TODO 6：自己写出“数据服务”路由（sky-data-service，路径：/admin/report/**,/admin/workspace/**）
+
+
+# JWT 密钥属于固定配置，直接保留，不用背
+sky:
+  jwt:
+    admin-secret-key: itcast
+    admin-ttl: 14400000
+    admin-token-name: token
+    user-secret-key: ituser
+    user-ttl: 14400000
+    user-token-name: authentication
+  auth:
+    # TODO 7：补全放行白名单 excludePaths（YAML 列表格式：缩进后每行以 "- /路径" 开头）
+    # 思考：管理端登录、用户端登录、用户端查店铺营业状态，这 3 个接口不登录也要能访问
+    # 提示：对应 AuthProperties 类里的 private List<String> excludePaths;
+    excludePaths:
+      # - ...
+      - /admin/employee/login
+      - /user/user/login
+      - /user/shop/status
+
+

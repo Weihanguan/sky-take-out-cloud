@@ -16,8 +16,11 @@
         <module>sky-common</module>
         <module>sky-pojo</module>
         <module>sky-server</module>
+        <module>sky-gateway</module>
+        <module>sky-api</module>
     </modules>
     <properties>
+        <java.version>11</java.version>
         <mybatis.spring>2.2.0</mybatis.spring>
         <lombok>1.18.30</lombok>
         <fastjson>1.2.76</fastjson>

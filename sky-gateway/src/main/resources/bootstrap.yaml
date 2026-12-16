@@ -1,0 +1,22 @@
+# =====================================================================
+# 练习 1：填写 bootstrap.yaml（比 application.yaml 更早加载，用来先连上 Nacos）
+# 提示格式：
+# spring:
+#   application:
+#     name: <当前网关在 Nacos 里的服务名，例如 sky-gateway>
+#   cloud:
+#     nacos:
+#       server-addr: <虚拟机IP:Nacos端口，例如 192.168.228.130:8848>
+#       config:
+#         file-extension: <配置文件后缀，如 yaml>
+# =====================================================================
+spring:
+  # TODO 1：补全微服务名称（application.name）
+  application:
+    name: sky-gateway
+  # TODO 2：补全 Nacos 地址和配置后缀（cloud.nacos...）
+  cloud:
+    nacos:
+      server-addr: 192.168.228.130:8848
+      config:
+        file-extension: yaml
