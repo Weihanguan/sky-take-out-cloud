@@ -1,0 +1,16 @@
+spring:
+  cloud:
+    nacos:
+      server-addr: 192.168.228.130:8848
+      discovery:
+        namespace: sky
+      config:
+        namespace: sky
+        file-extension: yaml
+  application:
+    name: sky-user-service
+  profiles:
+    active: dev
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher

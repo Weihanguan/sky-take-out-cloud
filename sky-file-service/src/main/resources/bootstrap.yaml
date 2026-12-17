@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: sky-file-service
   cloud:
     nacos:
       server-addr: 192.168.228.130:8848

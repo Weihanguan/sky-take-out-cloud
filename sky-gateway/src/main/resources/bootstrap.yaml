@@ -20,3 +20,6 @@ spring:
       server-addr: 192.168.228.130:8848
       config:
         file-extension: yaml
+        namespace: sky
+      discovery:
+        namespace: sky
