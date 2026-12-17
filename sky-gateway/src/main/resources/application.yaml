@@ -22,7 +22,10 @@ spring:
         # TODO 2：自己写出“产品服务”路由
         # 服务名：sky-product-service
         # 路径：/admin/category/**,/user/category/**,/admin/dish/**,/user/dish/**,/admin/setmeal/**,/user/setmeal/**
-
+        - id: sky-product
+          uri: lb://sky-product-service
+          predicates:
+            - Path=/admin/category/**,/user/category/**,/admin/dish/**,/user/dish/**,/admin/setmeal/**,/user/setmeal/**
 
         # TODO 3：自己写出“支付服务”路由（sky-pay-service，路径：/notify/**）
 
