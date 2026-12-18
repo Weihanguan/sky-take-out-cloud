@@ -1,0 +1,28 @@
+server:
+  port: 8093
+
+spring:
+  profiles:
+    active: dev
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  main:
+    allow-circular-references: true
+logging:
+  level:
+    com:
+      sky:
+        mapper: debug
+        service: info
+        controller: info
+        product:
+          mapper: debug
+feign:
+  okhttp:
+    enabled: true
+
+sky:
+  wechat:
+    secret: ${sky.wechat.secret}
+    appid: ${sky.wechat.appid}

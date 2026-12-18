@@ -28,7 +28,10 @@ spring:
             - Path=/admin/category/**,/user/category/**,/admin/dish/**,/user/dish/**,/admin/setmeal/**,/user/setmeal/**
 
         # TODO 3：自己写出“支付服务”路由（sky-pay-service，路径：/notify/**）
-
+        - id: sky-pay
+          uri: lb://sky-pay-service
+          predicates:
+            - Path=/notify/**
 
         # TODO 4：自己写出“交易服务”路由（sky-trade-service，路径：/user/shoppingCart/**,/user/order/**,/admin/order/**）
 
