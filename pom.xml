@@ -22,6 +22,7 @@
         <module>sky-user-service</module>
         <module>sky-product-service</module>
         <module>sky-pay-service</module>
+        <module>sky-trade-service</module>
     </modules>
     <properties>
         <java.version>11</java.version>

@@ -34,11 +34,17 @@ spring:
             - Path=/notify/**
 
         # TODO 4：自己写出“交易服务”路由（sky-trade-service，路径：/user/shoppingCart/**,/user/order/**,/admin/order/**）
-
+        - id: sky-trade-service
+          uri: lb://sky-trade-service
+          predicates:
+            - Path=/user/shoppingCart/**,/user/order/**,/admin/order/**
 
         # TODO 5：自己写出“WebSocket”路由
         # 提示：转发给 sky-trade-service，但 uri 前缀要写成 lb:ws:// ，路径：/ws/**
-
+        - id: WebSocket
+          uri: lb:ws://sky-trade-service
+          predicates:
+            - Path=/ws/**
 
         # TODO 6：自己写出“数据服务”路由（sky-data-service，路径：/admin/report/**,/admin/workspace/**）
 
