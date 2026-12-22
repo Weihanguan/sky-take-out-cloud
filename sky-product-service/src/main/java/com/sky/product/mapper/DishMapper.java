@@ -5,6 +5,7 @@ import com.sky.annotation.AutoFill;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.enumeration.OperationType;
+import com.sky.vo.DishOverViewVO;
 import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Mapper;
@@ -90,4 +91,14 @@ public interface DishMapper {
     //select a.* from dish a left join setmeal_dish b on a.id = b.dish_id where b.setmeal_id = ?
     @Select("select d.* from dish d left join setmeal_dish s on d.id = s.dish_id where s.setmeal_id = #{id}")
     List<Dish> getBySetmealId(Long id);
+
+    /**
+     *
+     * @return
+     */
+    @Select("select " +
+            "sum(case when status = 1 then 1 else 0 end) sold, " +
+            "sum(case when status = 0 then 1 else 0 end) discontinued " +
+            "from dish")
+    DishOverViewVO selectDishes();
 }

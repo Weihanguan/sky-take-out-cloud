@@ -1,14 +1,13 @@
-package com.sky.user.controller.internal;
+package com.sky.user.internal;
 
 import com.sky.entity.AddressBook;
 import com.sky.entity.User;
 import com.sky.user.mapper.AddressBookMapper;
 import com.sky.user.mapper.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/internal/user")
@@ -30,4 +29,8 @@ public class UserInternalController {
         return userMapper.getById(id);
     }
 
+    @PostMapping("/countByMap")
+    public Integer countByMap(@RequestBody Map<String, Object> map){
+        return userMapper.countByMap(map);
+    }
 }

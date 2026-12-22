@@ -47,7 +47,10 @@ spring:
             - Path=/ws/**
 
         # TODO 6：自己写出“数据服务”路由（sky-data-service，路径：/admin/report/**,/admin/workspace/**）
-
+        - id: sky-data-service
+          uri: lb://sky-data-service
+          predicates:
+            - Path=/admin/report/**,/admin/workspace/**
 
 # JWT 密钥属于固定配置，直接保留，不用背
 sky:

@@ -4,6 +4,7 @@ import com.github.pagehelper.Page;
 import com.sky.dto.GoodsSalesDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
+import com.sky.vo.OrderOverViewVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -78,4 +79,13 @@ public interface OrderMapper {
      * @return
      */
     List<GoodsSalesDTO> getSalesTop10(LocalDateTime begin, LocalDateTime end);
+
+    @Select("select " +
+            "count(*) allOrders, " +
+            "sum(case when status = 2 then 1 else 0 end) waitingOrders, " +
+            "sum(case when status = 4 then 1 else 0 end) deliveredOrders, " +
+            "sum(case when status = 5 then 1 else 0 end) completedOrders, " +
+            "sum(case when status = 6 then 1 else 0 end) cancelledOrders " +
+            "from orders")
+    OrderOverViewVO selectOrders();
 }
