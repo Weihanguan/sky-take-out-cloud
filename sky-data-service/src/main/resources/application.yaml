@@ -1,19 +1,2 @@
 server:
   port: 8095
-
-spring:
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
-  main:
-    allow-circular-references: true
-
-logging:
-  level:
-    com:
-      sky:
-        api:
-          client: debug
-feign:
-  okhttp:
-    enabled: true

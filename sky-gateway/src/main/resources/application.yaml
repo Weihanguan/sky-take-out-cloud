@@ -52,23 +52,3 @@ spring:
           predicates:
             - Path=/admin/report/**,/admin/workspace/**
 
-# JWT 密钥属于固定配置，直接保留，不用背
-sky:
-  jwt:
-    admin-secret-key: itcast
-    admin-ttl: 14400000
-    admin-token-name: token
-    user-secret-key: ituser
-    user-ttl: 14400000
-    user-token-name: authentication
-  auth:
-    # TODO 7：补全放行白名单 excludePaths（YAML 列表格式：缩进后每行以 "- /路径" 开头）
-    # 思考：管理端登录、用户端登录、用户端查店铺营业状态，这 3 个接口不登录也要能访问
-    # 提示：对应 AuthProperties 类里的 private List<String> excludePaths;
-    excludePaths:
-      # - ...
-      - /admin/employee/login
-      - /user/user/login
-      - /user/shop/status
-
-

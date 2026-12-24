@@ -7,6 +7,10 @@ spring:
       config:
         namespace: sky
         file-extension: yaml
+        shared-configs:
+          - data-id: shared-common.yaml
+          - data-id: shared-jdbc.yaml
+            refresh: true   # 共享配置默认不热更新，加这行就能热更新
   application:
     name: sky-trade-service
 

@@ -21,5 +21,8 @@ spring:
       config:
         file-extension: yaml
         namespace: sky
+        shared-configs:
+          - data-id: shared-jwt.yaml
+            refresh: true   # 共享配置默认不热更新，加这行就能热更新
       discovery:
         namespace: sky

@@ -4,11 +4,6 @@ server:
 spring:
   profiles:
     active: dev
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
-  main:
-    allow-circular-references: true
 logging:
   level:
     com:
@@ -18,9 +13,6 @@ logging:
         controller: info
         product:
           mapper: debug
-feign:
-  okhttp:
-    enabled: true
 
 sky:
   wechat:
