@@ -86,7 +86,7 @@ flowchart TB
 ## 三、核心技术栈
 
 - **基础框架**：JDK 11 · Spring Boot `2.7.12` · Spring Cloud `2021.0.3` · Spring Cloud Alibaba `2021.0.4.0`
-- **服务治理与调用**：Nacos（注册发现 + `sky` 命名空间隔离） · Spring Cloud Gateway · OpenFeign + OkHttp · Spring Cloud LoadBalancer
+- **服务治理与调用**：Nacos（注册发现 + 共享配置 + 动态热更新 + `sky` 命名空间隔离） · Spring Cloud Gateway · OpenFeign + OkHttp · Spring Cloud LoadBalancer
 - **数据与缓存**：MySQL 8（`mysql-connector-j`） · MyBatis `2.2.0` + PageHelper · Druid · Redis + Spring Cache
 - **其他组件**：JWT（`jjwt`） · Hutool `5.8.11` · Knife4j `3.0.2` · WebSocket · Apache POI `3.16` · 阿里云 OSS · 微信支付 APIv3
 
@@ -107,7 +107,12 @@ flowchart TB
    - 面向前端的 Controller 统一位于 `/admin/**`、`/user/**`，返回 `Result<T>`；
    - 面向微服务的 `XxxInternalController` 统一位于 `/internal/**`，直接返回实体/VO 且不配置网关路由，防止外部直接访问内部统计或回调接口。
 
-4. **敏感配置隔离**
+4. **Nacos 统一配置中心与动态热更新**
+   - 在 `sky` 命名空间维护 3 份按需引入的共享配置（`shared-common.yaml`、`shared-jdbc.yaml`、`shared-jwt.yaml`）与网关专属配置 `sky-gateway.yaml`；
+   - `sky-gateway.yaml` 支持不重启热更新网关鉴权白名单（`sky.auth.excludePaths`）；
+   - `spring.application.name`、`spring.profiles.active`、`spring.main.*` 等早期引导参数保留在本地，避免早于 Nacos 配置合并导致失效。
+
+5. **敏感配置隔离**
    - `.gitignore` 已忽略所有 `**/application-dev.yml` 与 `**/application-dev.yaml`，数据库密码、OSS AccessKey、微信支付商户密钥等均不进入 Git 仓库。
 
 ---
@@ -119,7 +124,78 @@ flowchart TB
 - **Redis**：本地 `:6379`（供 `sky-user-service` 店铺状态与 `sky-product-service` 缓存使用）。
 - **Nacos**：启动 Nacos Server（`:8848`），在控制台创建命名空间（**命名空间 ID 必须显式填写 `sky`**），并在各服务 `bootstrap.yaml` 中核对 `server-addr`。
 
-### 2. 补充本地敏感配置（`application-dev.yaml`）
+### 2. 在 Nacos `sky` 命名空间新建 4 份配置（格式均选 `YAML`，Group 默认 `DEFAULT_GROUP`）
+
+| Data ID | 引用服务 | 核心内容 |
+|---|---|---|
+| `shared-common.yaml` | 6 个业务微服务（网关不引） | `spring.mvc.pathmatch.matching-strategy: ant_path_matcher`、`feign.okhttp.enabled: true`、`logging.level.com.sky.api.client: debug` |
+| `shared-jdbc.yaml` | `user`、`product`、`trade` | Druid 数据源占位模板（`${sky.datasource.*}`）与 MyBatis 驼峰/XML/别名配置 |
+| `shared-jwt.yaml` | `gateway`、`user`（`refresh: true`） | 双端 JWT 密钥、过期时间与请求头名（`token` / `authentication`） |
+| `sky-gateway.yaml` | `gateway` 自动加载（默认热更新） | 网关鉴权放行白名单 `sky.auth.excludePaths`（`/admin/employee/login`、`/user/user/login`、`/user/shop/status`） |
+
+<details>
+<summary>点击展开 4 份 Nacos YAML 配置完整内容</summary>
+
+**① `shared-common.yaml`**
+```yaml
+spring:
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  main:
+    allow-circular-references: true
+
+feign:
+  okhttp:
+    enabled: true
+
+logging:
+  level:
+    com.sky.api.client: debug
+```
+
+**② `shared-jdbc.yaml`**
+```yaml
+spring:
+  datasource:
+    druid:
+      driver-class-name: ${sky.datasource.driver-class-name}
+      url: jdbc:mysql://${sky.datasource.host}:${sky.datasource.port}/${sky.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${sky.datasource.username}
+      password: ${sky.datasource.password}
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.sky.entity
+  configuration:
+    map-underscore-to-camel-case: true
+```
+
+**③ `shared-jwt.yaml`**
+```yaml
+sky:
+  jwt:
+    admin-secret-key: itcast
+    admin-ttl: 14400000
+    admin-token-name: token
+    user-secret-key: ituser
+    user-ttl: 14400000
+    user-token-name: authentication
+```
+
+**④ `sky-gateway.yaml`**
+```yaml
+sky:
+  auth:
+    excludePaths:
+      - /admin/employee/login
+      - /user/user/login
+      - /user/shop/status
+```
+
+</details>
+
+### 3. 补充本地敏感配置（`application-dev.yaml`）
 以下 5 个模块需在各自 `src/main/resources/` 下新建 `application-dev.yaml`（`sky-gateway` 与 `sky-data-service` 无需该文件）：
 
 - **`sky-file-service`**：配置 `sky.alioss.*`（endpoint、access-key-id、access-key-secret、bucket-name）
@@ -145,7 +221,7 @@ sky:
     database: 0
 ```
 
-### 3. 推荐启动顺序
+### 4. 推荐启动顺序
 1. 基础设施：MySQL → Redis → Nacos
 2. 网关：`GatewayApplication`（`:8080`）
 3. 无上游依赖服务：`FileApplication`（`:8090`）、`UserApplication`（`:8091`）、`ProductApplication`（`:8092`）
